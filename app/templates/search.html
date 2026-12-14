@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css?family=Cinzel+Decorative:400,700|Merriweather:400,700&display=swap" rel="stylesheet"> {% if title %}
+    <link href="{{ url_for('static', filename='search.css')}}" type="text/css" rel="stylesheet">
+    <title> Food Heist- {{ title }} </title>
+    {% else %}
+    <link href="{{  url_for('static', filename='home.css')}}" type="text/css" rel="stylesheet">
+    <title>FOOD HEIST</title>
+    {% endif %}
+</head>
+
+<body>
+    <nav class="text-center navbar navbar-expand-md navbar-dark bg-custom">
+        <a class="navbar-brand" href="{{ url_for('web.home') }}"><span class="r-name">FOOD HEIST</span></a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+    </nav>
+    <div class="container form-container">
+        <form action="{{ url_for('web.search') }}" method="GET">
+            <div class="row">
+                <div class="col-12 col-md-2">
+                    <div class="form-group">
+                        <input type="number" class="form-control" min="1" id="people" name="people" placeholder="Guests" value="{{ form.get('people', '') if form else '' }}" required>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="form-group">
+                        <input type="number" class="form-control" name="min_budget" min="0" placeholder="Min Budget (total)" value="{{ form.get('min_budget', '') if form else '' }}">
+                    </div>
+                </div>
+                <div class="col-6 col-md-2">
+                    <div class="form-group">
+                        <input type="number" class="form-control" name="max_budget" min="0" placeholder="Max Budget (total)" value="{{ form.get('max_budget', '') if form else '' }}">
+                    </div>
+                </div>
+                <div class="col-12 col-md-3">
+                    <div class="form-group">
+                        <select class="custom-select" id="cuisine" name="cuisine" aria-label="Cuisine">
+                                    <option value="">Any cuisine</option>
+                                    {% for c in cuisines %}<option value="{{ c }}"{% if form and form.get('cuisine') == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+                                </select>
+                    </div>
+                </div>
+                <div class="col-12 col-md-2">
+                    <div class="form-group">
+                        <select class="custom-select" id="locality" name="locality" aria-label="Locality">
+                                    <option value="">Any locality</option>
+                                    {% for l in localities %}<option value="{{ l }}"{% if form and form.get('locality') == l %} selected{% endif %}>{{ l }}</option>{% endfor %}
+                                </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row text-center">
+                <div class="col-12">
+                    <button class="submit-button"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAUG9N3tV-SCaqxzpeKavqC3X66g7O8bxbxA&s" width="25px" height="20px" class="mr-2">Get Restaurants</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="container restaurant-container">
+        {% if heading %}<h4 class="mt-3" style="color: white;">{{ heading }}</h4>{% endif %}
+        {% if errors %}
+        <div class="alert alert-warning mt-3">
+            {% for field, message in errors.items() %}<div>{{ field }} {{ message }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        <ul class="list-unstyled">
+            {% if restaurants | length > 0 %} {% for res in restaurants %}
+            <li class="media mt-2 res-card">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTAUG9N3tV-SCaqxzpeKavqC3X66g7O8bxbxA&s" width="60px" height="100%" class="mr-3" alt="">
+                <div class="media-body">
+                    <h5 class="mt-0">{{ res.name }}</h5>
+                    <p>Rating: <span class="badge badge-success d-inline">{{ res.aggregate_rating }}</span>
+                       &middot; &#8377;{{ res.average_cost_for_one }} for one &middot; {{ res.locality.name }}</p>
+                    <div class="res-content">
+                        <p class="text-muted">{{ res.cuisines | map(attribute='name') | join(', ') }}</p>
+                        <p class="text-muted">{{ res.address }}</p>
+                        <p><span class="timing">Timing: {{ res.timings or 'Not listed' }}</span></p>
+                        <button class="more-info"><a href="{{ res.url }}" target="_blank" rel="noopener">More Info</a></button>
+                        <button class="more-info"><a href="{{ url_for('web.similar', restaurant_id=res.id) }}">Similar places</a></button>
+                    </div>
+                </div>
+            </li>
+            {% endfor %} {% elif not errors %}
+            <li class="mt-2">
+                <div class="text-center align-middle" style="color: white;">
+                    <h5>Sorry, No Result Found. :(</h5>
+                    <p>Try again</p>
+                </div>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+
+
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
+</body>
+
+</html>
