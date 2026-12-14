@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-restaurants}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-restaurants}
+      POSTGRES_DB: ${POSTGRES_DB:-restaurants}
+    ports:
+      - "5432:5432"
+    volumes:
+      # Keeps the data between restarts.
+      - pgdata:/var/lib/postgresql/data
+      # Postgres runs every .sql file in this folder the FIRST time the volume is created.
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-restaurants}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
